@@ -7,9 +7,12 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"time"
 )
 
 const MaxMarkdownCharacters = 12000
+
+const markdownRequestTimeout = 30 * time.Second
 
 // PostMarkdown sends standard Markdown without converting it to Slack's mrkdwn.
 func (c *Client) PostMarkdown(ctx context.Context, channelID, markdown string) error {
@@ -26,6 +29,9 @@ func (c *Client) PostMarkdown(ctx context.Context, channelID, markdown string) e
 	if err != nil {
 		return fmt.Errorf("failed to encode Markdown message: %w", err)
 	}
+
+	ctx, cancel := context.WithTimeout(ctx, markdownRequestTimeout)
+	defer cancel()
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://slack.com/api/chat.postMessage", bytes.NewReader(b))
 	if err != nil {
