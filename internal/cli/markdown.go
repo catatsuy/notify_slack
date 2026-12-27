@@ -55,13 +55,13 @@ func (c *CLI) postMarkdown(ctx context.Context, filename string) error {
 		return fmt.Errorf("failed to read Markdown input: %w", err)
 	}
 	if len(content) > maxBytes || utf8.RuneCount(content) > slack.MaxMarkdownCharacters {
-		return fmt.Errorf("Markdown messages are capped at %d characters", slack.MaxMarkdownCharacters)
+		return fmt.Errorf("input for Markdown messages is capped at %d characters", slack.MaxMarkdownCharacters)
 	}
 	if !utf8.Valid(content) {
-		return fmt.Errorf("Markdown input must be valid UTF-8")
+		return fmt.Errorf("input for Markdown must be valid UTF-8")
 	}
 	if strings.TrimSpace(string(content)) == "" {
-		return fmt.Errorf("Markdown input is empty")
+		return fmt.Errorf("input for Markdown is empty")
 	}
 
 	return c.sClient.PostMarkdown(ctx, c.conf.ChannelID, string(content))

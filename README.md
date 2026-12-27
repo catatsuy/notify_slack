@@ -64,7 +64,7 @@ notify_slack -markdown article.md
 
 The token must have the `chat:write` scope. Invite the bot to the destination channel and set `NOTIFY_SLACK_TOKEN` and `NOTIFY_SLACK_CHANNEL_ID` (or use the corresponding configuration or CLI options). An Incoming Webhook URL is not required.
 
-This mode reads the entire input before posting, does not split it into multiple messages, and disables link and media previews. Input must be non-empty UTF-8 and at most 12,000 characters, as specified for [`chat.postMessage`’s `markdown_text`](https://docs.slack.dev/reference/methods/chat.postMessage/). Longer input is rejected rather than truncated. The `-interval` option does not apply to this mode. Do not combine it with `-snippet`, `-filename`, or `-snippet-type` (`-filetype`).
+This mode reads the entire input before posting, does not split it into multiple messages, and disables link and media previews. Input must be non-empty UTF-8 and at most 12,000 characters, as specified for [`chat.postMessage`’s `markdown_text`](https://docs.slack.dev/reference/methods/chat.postMessage/). Longer input is rejected rather than truncated. The Slack API request has a 30-second timeout. The `-interval` option does not apply to this mode. Do not combine it with `-snippet`, `-filename`, or `-snippet-type` (`-filetype`).
 
 
 ### CLI options
