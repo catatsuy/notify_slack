@@ -65,6 +65,7 @@ type cliOptions struct {
 	uploadFilename string
 	filetype       string
 	snippetMode    bool
+	markdownMode   bool
 	debugMode      bool
 	filename       string
 }
@@ -87,6 +88,10 @@ func (c *CLI) Run(args []string) int {
 
 	logger := c.createLogger(opts.debugMode)
 	ctx := context.Background()
+
+	if opts.markdownMode {
+		return c.handleMarkdownMode(ctx, opts, logger)
+	}
 
 	if opts.filename != "" || opts.snippetMode {
 		return c.handleSnippetMode(ctx, opts, logger)
@@ -120,14 +125,20 @@ func (c *CLI) parseFlags(args []string) (*cliOptions, error) {
 		return nil, err
 	}
 
+	if opts.markdownMode && (opts.snippetMode || opts.uploadFilename != "" || opts.filetype != "") {
+		err := fmt.Errorf("-markdown cannot be combined with snippet options")
+		fmt.Fprintln(c.errStream, err)
+		return nil, err
+	}
+
 	return opts, nil
 }
 
 func (c *CLI) setupFlags(flags *flag.FlagSet, opts *cliOptions) {
 	flags.StringVar(&c.conf.Channel, "channel", "", "specify channel (unavailable for new Incoming Webhooks)")
-	flags.StringVar(&c.conf.ChannelID, "channel-id", "", "specify channel id (for uploading a file)")
+	flags.StringVar(&c.conf.ChannelID, "channel-id", "", "specify channel id (for uploading a file or posting Markdown)")
 	flags.StringVar(&c.conf.SlackURL, "slack-url", "", "slack url (Incoming Webhooks URL)")
-	flags.StringVar(&c.conf.Token, "token", "", "token (for uploading to snippet)")
+	flags.StringVar(&c.conf.Token, "token", "", "token (for uploading a file or posting Markdown)")
 	flags.StringVar(&c.conf.Username, "username", "", "specify username (unavailable for new Incoming Webhooks)")
 	flags.StringVar(&c.conf.IconEmoji, "icon-emoji", "", "specify icon emoji (unavailable for new Incoming Webhooks)")
 	flags.DurationVar(&c.conf.Duration, "interval", time.Second, "interval")
@@ -135,6 +146,7 @@ func (c *CLI) setupFlags(flags *flag.FlagSet, opts *cliOptions) {
 	flags.StringVar(&opts.uploadFilename, "filename", "", "specify a file name (for uploading to snippet)")
 	flags.StringVar(&opts.filetype, "filetype", "", "[compatible] specify a filetype for uploading to snippet. This option is maintained for compatibility. Please use -snippet-type instead.")
 	flags.StringVar(&opts.filetype, "snippet-type", "", "specify a snippet_type (for uploading to snippet)")
+	flags.BoolVar(&opts.markdownMode, "markdown", false, "post input as a single Markdown message")
 	flags.BoolVar(&opts.snippetMode, "snippet", false, "switch to snippet uploading mode")
 	flags.BoolVar(&opts.debugMode, "debug", false, "debug mode (for developers)")
 	flags.BoolVar(&opts.version, "version", false, "Print version information and quit")

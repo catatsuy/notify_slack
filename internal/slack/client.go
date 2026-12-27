@@ -60,6 +60,7 @@ type GetUploadURLExternalResParam struct {
 
 type Slack interface {
 	PostText(ctx context.Context, param *PostTextParam) error
+	PostMarkdown(ctx context.Context, channelID, markdown string) error
 	PostFile(ctx context.Context, param *PostFileParam, content []byte) error
 }
 
@@ -83,6 +84,10 @@ func NewClient(urlStr string, logger *slog.Logger) (*Client, error) {
 }
 
 func NewClientForPostFile(token string, logger *slog.Logger) (*Client, error) {
+	return NewClientForWebAPI(token, logger)
+}
+
+func NewClientForWebAPI(token string, logger *slog.Logger) (*Client, error) {
 	if len(token) == 0 {
 		return nil, fmt.Errorf("provide Slack token")
 	}

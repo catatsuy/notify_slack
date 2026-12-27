@@ -52,6 +52,20 @@ The Slack API allows you to specify the filetype of a file when posting it as a 
 
 [file type | Slack](https://api.slack.com/types/file#file_types)
 
+### Post Markdown as a message
+
+Use `-markdown` with a Slack bot token and a channel ID to post standard Markdown directly as a single message, instead of uploading a snippet. Markdown lists, headings, links, and emphasis are rendered by Slack.
+
+```sh
+notify_slack -markdown < article.md
+# Alternatively, read from a file:
+notify_slack -markdown article.md
+```
+
+The token must have the `chat:write` scope. Invite the bot to the destination channel and set `NOTIFY_SLACK_TOKEN` and `NOTIFY_SLACK_CHANNEL_ID` (or use the corresponding configuration or CLI options). An Incoming Webhook URL is not required.
+
+This mode reads the entire input before posting, does not split it into multiple messages, and disables link and media previews. Input must be non-empty UTF-8 and at most 12,000 characters, as specified for [`chat.postMessage`’s `markdown_text`](https://docs.slack.dev/reference/methods/chat.postMessage/). Longer input is rejected rather than truncated. The `-interval` option does not apply to this mode. Do not combine it with `-snippet`, `-filename`, or `-snippet-type` (`-filetype`).
+
 
 ### CLI options
 
@@ -61,7 +75,7 @@ The Slack API allows you to specify the filetype of a file when posting it as a 
 -channel string
       specify channel (unavailable for new Incoming Webhooks)
 -channel-id string
-      specify channel id (for uploading a file)
+      specify channel id (for uploading a file or posting Markdown)
 -debug
       debug mode (for developers)
 -filename string
@@ -72,6 +86,8 @@ The Slack API allows you to specify the filetype of a file when posting it as a 
       specify icon emoji (unavailable for new Incoming Webhooks)
 -interval duration
       interval (default 1s)
+-markdown
+      post input as a single Markdown message
 -slack-url string
       slack url (Incoming Webhooks URL)
 -snippet
@@ -79,7 +95,7 @@ The Slack API allows you to specify the filetype of a file when posting it as a 
 -snippet-type string
       specify a snippet_type (for uploading to snippet)
 -token string
-      token (for uploading to snippet)
+      token (for uploading a file or posting Markdown)
 -username string
       specify username (unavailable for new Incoming Webhooks)
 -version
@@ -123,7 +139,7 @@ interval = "1s"
 
 ### Getting Your Slack API Token
 
-You need to create a token if you use snippet uploading mode.
+You need to create a token if you use snippet uploading mode (`files:write`) or Markdown message mode (`chat:write`).
 
 For the most up-to-date and easy-to-follow instructions on how to obtain your Slack API bot token, please refer to the official Slack guide:
 
